@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Laboratorio de las Medidas — Tomás</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0A1628;
+    --sky2: #0F2347;
+    --accent: #FFD60A;
+    --accent2: #FF6B35;
+    --accent3: #4ECDC4;
+    --accent4: #A8E6CF;
+    --star: #FFF9C4;
+    --purple: #7C3AED;
+    --pink: #EC4899;
+    --card-bg: rgba(255,255,255,0.05);
+    --card-border: rgba(255,255,255,0.12);
+    --text: #F0F4FF;
+    --text-muted: #8BA3C7;
+    --r: 16px;
+    --font-title: 'Fredoka', sans-serif;
+    --font-body: 'Nunito', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--sky);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* STARFIELD */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: white;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+    opacity: 0;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.5); }
+    50% { opacity: var(--op, 0.8); transform: scale(1); }
+  }
+
+  /* NEBULA BG */
+  .nebula {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .nebula-1 { width: 600px; height: 600px; background: rgba(124,58,237,0.15); top: -200px; left: -200px; }
+  .nebula-2 { width: 500px; height: 500px; background: rgba(78,205,196,0.1); bottom: -100px; right: -100px; }
+  .nebula-3 { width: 400px; height: 400px; background: rgba(255,107,53,0.08); top: 40%; left: 30%; }
+
+  /* LAYOUT */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* HEADER */
+  .hero {
+    text-align: center;
+    padding: 2.5rem 1rem 3rem;
+    animation: fadeDown 0.8s ease both;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(255,214,10,0.15);
+    border: 1px solid rgba(255,214,10,0.4);
+    color: var(--accent);
+    font-family: var(--font-title);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 16px;
+    border-radius: 999px;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: var(--font-title);
+    font-size: clamp(2.2rem, 6vw, 3.8rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: white;
+    margin-bottom: 0.75rem;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 480px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+  }
+  .rocket-emoji { font-size: 2rem; display: block; margin-bottom: 0.5rem; animation: bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0) rotate(-10deg)} 50%{transform:translateY(-8px) rotate(10deg)} }
+
+  /* NAV TABS */
+  .nav {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+  .nav-btn {
+    font-family: var(--font-title);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 10px 22px;
+    border-radius: 999px;
+    border: 1.5px solid var(--card-border);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(8px);
+  }
+  .nav-btn:hover { border-color: rgba(255,255,255,0.3); color: white; transform: translateY(-2px); }
+  .nav-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0A1628;
+    box-shadow: 0 0 24px rgba(255,214,10,0.35);
+  }
+
+  /* PANELS */
+  .panel { display: none; animation: fadeUp 0.4s ease both; }
+  .panel.active { display: block; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-16px)} to{opacity:1;transform:translateY(0)} }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: var(--font-title);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .icon { font-size: 1.3rem; }
+
+  /* CARD */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 1.5rem;
+    backdrop-filter: blur(12px);
+    margin-bottom: 1.25rem;
+  }
+
+  /* SCALE CARDS */
+  .scale-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1rem;
+  }
+  .scale-tag {
+    font-family: var(--font-title);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 999px;
+  }
+  .tag-long { background: rgba(78,205,196,0.2); color: var(--accent3); border: 1px solid rgba(78,205,196,0.3); }
+  .tag-masa { background: rgba(255,107,53,0.2); color: var(--accent2); border: 1px solid rgba(255,107,53,0.3); }
+  .tag-cap  { background: rgba(168,230,207,0.2); color: var(--accent4); border: 1px solid rgba(168,230,207,0.3); }
+
+  /* UNIT LADDER */
+  .ladder {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+  }
+  .ladder-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    transition: background 0.2s;
+    cursor: default;
+    position: relative;
+  }
+  .ladder-item:hover { background: rgba(255,255,255,0.06); }
+  .ladder-item.base { background: rgba(255,214,10,0.1); border: 1px solid rgba(255,214,10,0.25); border-radius: 12px; }
+  .ladder-sym {
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    font-weight: 700;
+    min-width: 44px;
+    text-align: center;
+  }
+  .ladder-name { font-size: 0.95rem; color: var(--text-muted); flex: 1; }
+  .ladder-val { font-size: 0.85rem; font-weight: 700; opacity: 0.6; }
+  .ladder-arrow {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    padding: 1px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .arrow-pill {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    color: var(--text-muted);
+  }
+
+  .examples-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--card-border);
+  }
+  .ex-chip {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid var(--card-border);
+    color: var(--text-muted);
+  }
+
+  /* CONVERSOR */
+  .conv-grid {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+  }
+  @media(max-width:560px){ .conv-grid{grid-template-columns:1fr; } }
+  .conv-box {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 1rem;
+  }
+  .conv-box label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; display: block; margin-bottom: 6px; }
+  .conv-box input, .conv-box select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    font-family: var(--font-title);
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+    outline: none;
+  }
+  .conv-box select { font-size: 1rem; cursor: pointer; margin-top: 4px; }
+  .conv-box select option { background: #0F2347; color: white; }
+  .conv-arrow-center { text-align: center; font-size: 2rem; }
+  .conv-result-num {
+    font-family: var(--font-title);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+    word-break: break-all;
+  }
+  .conv-tip {
+    background: rgba(78,205,196,0.1);
+    border: 1px solid rgba(78,205,196,0.25);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    color: var(--accent3);
+    font-weight: 600;
+    line-height: 1.5;
+    min-height: 52px;
+  }
+  .tipo-btn {
+    font-family: var(--font-title);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tipo-btn.sel { background: var(--accent3); color: #0A1628; border-color: var(--accent3); }
+  .tipo-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+
+  /* TRUCOS */
+  .mnemonic-box {
+    background: linear-gradient(135deg, rgba(255,214,10,0.12), rgba(255,107,53,0.08));
+    border: 1px solid rgba(255,214,10,0.3);
+    border-radius: 20px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 1.25rem;
+  }
+  .mnemonic-letters {
+    font-family: var(--font-title);
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    font-weight: 700;
+    color: white;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    line-height: 1.8;
+  }
+  .mnemonic-letter { color: var(--accent); font-size: 1.1em; }
+  .mnemonic-phrase {
+    font-family: var(--font-title);
+    font-size: clamp(1.1rem, 3.5vw, 1.8rem);
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+  }
+  .mnemonic-sub { font-size: 0.9rem; color: var(--text-muted); }
+
+  .rule-card {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+    backdrop-filter: blur(8px);
+  }
+  .rule-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .rule-icon.down { background: rgba(78,205,196,0.2); color: var(--accent3); }
+  .rule-icon.up   { background: rgba(255,107,53,0.2); color: var(--accent2); }
+  .rule-icon.tip  { background: rgba(255,214,10,0.15); color: var(--accent); }
+  .rule-title { font-family: var(--font-title); font-size: 1.1rem; font-weight: 700; color: white; margin-bottom: 4px; }
+  .rule-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; }
+  .rule-desc strong { color: var(--text); }
+
+  /* QUIZ */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .score-display {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .score-stars { font-size: 1.5rem; letter-spacing: -2px; }
+  .score-num {
+    font-family: var(--font-title);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .score-label { font-size: 0.85rem; color: var(--text-muted); }
+  .progress-track {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .prog-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    transition: all 0.3s;
+  }
+  .prog-dot.done { background: var(--accent3); box-shadow: 0 0 6px rgba(78,205,196,0.5); }
+  .prog-dot.current { background: var(--accent); box-shadow: 0 0 8px rgba(255,214,10,0.6); animation: pulse 1s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+
+  .question-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 2rem;
+    backdrop-filter: blur(12px);
+    margin-bottom: 1rem;
+  }
+  .q-number { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); font-weight: 700; margin-bottom: 0.75rem; }
+  .q-text {
+    font-family: var(--font-title);
+    font-size: clamp(1.2rem, 3.5vw, 1.7rem);
+    font-weight: 600;
+    color: white;
+    line-height: 1.4;
+    margin-bottom: 1.75rem;
+  }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media(max-width:480px){ .options-grid{grid-template-columns:1fr;} }
+  .opt-btn {
+    font-family: var(--font-title);
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 16px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--card-border);
+    background: rgba(255,255,255,0.04);
+    color: white;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.09); transform: translateY(-2px); }
+  .opt-btn.correct { background: rgba(78,205,196,0.2); border-color: var(--accent3); color: var(--accent3); box-shadow: 0 0 20px rgba(78,205,196,0.25); }
+  .opt-btn.wrong { background: rgba(255,107,53,0.15); border-color: rgba(255,107,53,0.5); color: rgba(255,107,53,0.8); }
+  .opt-btn:disabled { cursor: default; transform: none; }
+
+  .feedback-box {
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.6;
+    margin-top: 1rem;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeUp 0.3s ease; }
+  .feedback-box.ok { background: rgba(78,205,196,0.12); border: 1px solid rgba(78,205,196,0.3); color: var(--accent3); }
+  .feedback-box.no { background: rgba(255,107,53,0.12); border: 1px solid rgba(255,107,53,0.3); color: var(--accent2); }
+
+  .next-btn {
+    margin-top: 1.25rem;
+    font-family: var(--font-title);
+    font-size: 1.1rem;
+    font-weight: 700;
+    padding: 14px 32px;
+    border-radius: 999px;
+    border: none;
+    background: var(--accent);
+    color: #0A1628;
+    cursor: pointer;
+    display: none;
+    transition: all 0.2s;
+    box-shadow: 0 0 24px rgba(255,214,10,0.35);
+  }
+  .next-btn:hover { transform: scale(1.04); box-shadow: 0 0 32px rgba(255,214,10,0.5); }
+  .next-btn.show { display: inline-block; animation: fadeUp 0.3s ease; }
+
+  /* FINAL */
+  .final-screen {
+    text-align: center;
+    padding: 2rem 1rem;
+    display: none;
+    animation: fadeUp 0.5s ease;
+  }
+  .final-screen.show { display: block; }
+  .final-emoji { font-size: 5rem; margin-bottom: 1rem; animation: tada 0.8s ease; }
+  @keyframes tada {
+    0%{transform:scale(1)} 10%{transform:scale(0.9)rotate(-3deg)} 20%{transform:scale(1.1)rotate(3deg)}
+    30%{transform:scale(1.1)rotate(-3deg)} 40%{transform:scale(1.1)rotate(3deg)} 50%{transform:scale(1.1)rotate(0)}
+    100%{transform:scale(1)}
+  }
+  .final-title { font-family: var(--font-title); font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 700; color: white; margin-bottom: 0.5rem; }
+  .final-score { font-family: var(--font-title); font-size: 1.2rem; color: var(--text-muted); margin-bottom: 2rem; }
+  .final-score span { color: var(--accent); font-size: 1.8rem; }
+  .restart-btn {
+    font-family: var(--font-title);
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 999px;
+    border: 1.5px solid var(--card-border);
+    background: transparent;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .restart-btn:hover { background: rgba(255,255,255,0.08); }
+
+  /* EJEMPLOS CONVERSOR */
+  .conv-examples {
+    margin-top: 1rem;
+    display: none;
+    animation: fadeUp 0.35s ease;
+  }
+  .conv-examples.show { display: block; }
+  .conv-examples-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+  .conv-ex-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .conv-ex-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    transition: border-color 0.2s, background 0.2s;
+    line-height: 1.4;
+  }
+  .conv-ex-card.match {
+    border-color: rgba(255,214,10,0.45);
+    background: rgba(255,214,10,0.08);
+    color: var(--text);
+  }
+  .conv-ex-card.match .ex-ico { filter: none; }
+  .conv-ex-card .ex-ico { font-size: 1.3rem; flex-shrink: 0; }
+  .conv-ex-card .ex-val { font-weight: 700; color: var(--accent); }
+  .conv-ex-card .ex-name { color: var(--text-muted); font-size: 0.82rem; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 2rem 0 0;
+    font-size: 0.8rem;
+    color: rgba(139,163,199,0.5);
+  }
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="nebula nebula-1"></div>
+<div class="nebula nebula-2"></div>
+<div class="nebula nebula-3"></div>
+
+<div class="wrapper">
+  <header class="hero">
+    <span class="hero-badge">★ LABORATORIO ESPACIAL ★</span>
+    <span class="rocket-emoji">🚀</span>
+    <h1>El Gran Libro de<br><span>las Medidas</span></h1>
+    <p>Aprende a medir como un auténtico científico espacial. ¡Navega por los planetas de las medidas!</p>
+  </header>
+
+  <nav class="nav" aria-label="Secciones">
+    <button class="nav-btn active" onclick="showPanel('tabla')">📏 Unidades</button>
+    <button class="nav-btn" onclick="showPanel('conversor')">🔁 Conversor</button>
+    <button class="nav-btn" onclick="showPanel('trucos')">🧠 Trucos</button>
+    <button class="nav-btn" onclick="showPanel('quiz')">🎮 Retos</button>
+  </nav>
+
+  <!-- TABLA DE UNIDADES -->
+  <div id="panel-tabla" class="panel active">
+
+    <div class="card">
+      <div class="scale-header">
+        <span style="font-size:1.5rem">📏</span>
+        <span class="scale-tag tag-long">Longitud</span>
+        <span style="font-size:0.9rem; color:var(--text-muted)">¿Qué tan largo es algo?</span>
+      </div>
+      <div class="ladder" aria-label="Escala de longitud">
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent3)">km</span><span class="ladder-name">Kilómetro</span><span class="ladder-val">= 1.000 m</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent3)">hm</span><span class="ladder-name">Hectómetro</span><span class="ladder-val">= 100 m</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent3)">dam</span><span class="ladder-name">Decámetro</span><span class="ladder-val">= 10 m</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item base"><span class="ladder-sym" style="color:var(--accent)">m</span><span class="ladder-name" style="color:var(--accent); font-weight:700">Metro — UNIDAD BASE ⭐</span><span class="ladder-val" style="color:var(--accent)">= 1 m</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent3)">dm</span><span class="ladder-name">Decímetro</span><span class="ladder-val">= 0,1 m</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent3)">cm</span><span class="ladder-name">Centímetro</span><span class="ladder-val">= 0,01 m</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent3)">mm</span><span class="ladder-name">Milímetro</span><span class="ladder-val">= 0,001 m</span></div>
+      </div>
+      <div class="examples-row">
+        <span class="ex-chip">🖊️ Lápiz ≈ 19 cm</span>
+        <span class="ex-chip">🚪 Puerta ≈ 2 m</span>
+        <span class="ex-chip">⚽ Campo ≈ 100 m</span>
+        <span class="ex-chip">🚗 Madrid–Vigo ≈ 600 km</span>
+        <span class="ex-chip">💅 Uña ≈ 5 mm</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="scale-header">
+        <span style="font-size:1.5rem">⚖️</span>
+        <span class="scale-tag tag-masa">Masa</span>
+        <span style="font-size:0.9rem; color:var(--text-muted)">¿Cuánto pesa algo?</span>
+      </div>
+      <div class="ladder">
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent2)">t</span><span class="ladder-name">Tonelada</span><span class="ladder-val">= 1.000 kg</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item base"><span class="ladder-sym" style="color:var(--accent)">kg</span><span class="ladder-name" style="color:var(--accent); font-weight:700">Kilogramo — UNIDAD BASE ⭐</span><span class="ladder-val" style="color:var(--accent)">= 1 kg</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent2)">hg</span><span class="ladder-name">Hectogramo</span><span class="ladder-val">= 100 g</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent2)">dag</span><span class="ladder-name">Decagramo</span><span class="ladder-val">= 10 g</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent2)">g</span><span class="ladder-name">Gramo</span><span class="ladder-val">= 0,001 kg</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent2)">dg</span><span class="ladder-name">Decigramo</span><span class="ladder-val">= 0,0001 kg</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent2)">mg</span><span class="ladder-name">Miligramo</span><span class="ladder-val">= 0,000001 kg</span></div>
+      </div>
+      <div class="examples-row">
+        <span class="ex-chip">🪙 Moneda de 1€ = 7,5 g</span>
+        <span class="ex-chip">🧒 Niño de 9 años ≈ 30 kg</span>
+        <span class="ex-chip">🐘 Elefante ≈ 5 t</span>
+        <span class="ex-chip">💊 Comprimido ≈ 500 mg</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="scale-header">
+        <span style="font-size:1.5rem">🧪</span>
+        <span class="scale-tag tag-cap">Capacidad</span>
+        <span style="font-size:0.9rem; color:var(--text-muted)">¿Cuánto líquido cabe?</span>
+      </div>
+      <div class="ladder">
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent4)">kl</span><span class="ladder-name">Kilolitro</span><span class="ladder-val">= 1.000 l</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent4)">hl</span><span class="ladder-name">Hectolitro</span><span class="ladder-val">= 100 l</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent4)">dal</span><span class="ladder-name">Decalitro</span><span class="ladder-val">= 10 l</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item base"><span class="ladder-sym" style="color:var(--accent)">l</span><span class="ladder-name" style="color:var(--accent); font-weight:700">Litro — UNIDAD BASE ⭐</span><span class="ladder-val" style="color:var(--accent)">= 1 l</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent4)">dl</span><span class="ladder-name">Decilitro</span><span class="ladder-val">= 0,1 l</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent4)">cl</span><span class="ladder-name">Centilitro</span><span class="ladder-val">= 0,01 l</span></div>
+        <div class="ladder-arrow"><span class="arrow-pill">÷ 10 al subir &nbsp;·&nbsp; × 10 al bajar</span></div>
+        <div class="ladder-item"><span class="ladder-sym" style="color:var(--accent4)">ml</span><span class="ladder-name">Mililitro</span><span class="ladder-val">= 0,001 l</span></div>
+      </div>
+      <div class="examples-row">
+        <span class="ex-chip">🥄 Cucharada = 15 ml</span>
+        <span class="ex-chip">🥛 Vaso = 2 dl</span>
+        <span class="ex-chip">💧 Botella = 1,5 l</span>
+        <span class="ex-chip">🏊 Piscina olímpica = 2.500 kl</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONVERSOR -->
+  <div id="panel-conversor" class="panel">
+    <div class="section-title"><span class="icon">🔁</span> Conversor mágico</div>
+    <div class="tipo-row">
+      <button class="tipo-btn sel" onclick="setTipo('longitud',this)">📏 Longitud</button>
+      <button class="tipo-btn" onclick="setTipo('masa',this)">⚖️ Masa</button>
+      <button class="tipo-btn" onclick="setTipo('capacidad',this)">🧪 Capacidad</button>
+    </div>
+    <div class="card">
+      <div class="conv-grid">
+        <div class="conv-box">
+          <label>Tengo</label>
+          <input type="number" id="c-valor" value="1" min="0" step="any" oninput="doConvert()">
+          <select id="c-de" onchange="doConvert()"></select>
+        </div>
+        <div class="conv-arrow-center">→</div>
+        <div class="conv-box">
+          <label>Resultado</label>
+          <div class="conv-result-num" id="c-result">—</div>
+          <select id="c-a" onchange="doConvert()"></select>
+        </div>
+      </div>
+      <div class="conv-tip" id="c-tip">Selecciona las unidades para ver el truco.</div>
+      <div class="conv-examples" id="c-examples">
+        <div class="conv-examples-title">¿Cómo se compara con cosas reales?</div>
+        <div class="conv-ex-grid" id="c-ex-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRUCOS -->
+  <div id="panel-trucos" class="panel">
+    <div class="section-title"><span class="icon">🧠</span> Trucos para no olvidar</div>
+
+    <div class="mnemonic-box">
+      <div class="mnemonic-phrase">«Kiero Hoy Desayunar Muchas Donuts Con Miel»</div>
+      <div class="mnemonic-sub" style="margin:0.5rem 0 1.25rem">La primera letra de cada palabra = la unidad en orden</div>
+      <div class="mnemonic-letters">
+        <span><span class="mnemonic-letter">K</span>ilómetro</span>
+        <span style="color:var(--text-muted)">·</span>
+        <span><span class="mnemonic-letter">H</span>ectómetro</span>
+        <span style="color:var(--text-muted)">·</span>
+        <span><span class="mnemonic-letter">D</span>ecámetro</span>
+        <span style="color:var(--text-muted)">·</span>
+        <span style="color:var(--accent); font-weight:800"><span class="mnemonic-letter" style="font-size:1.2em">M</span>etro ⭐</span>
+        <span style="color:var(--text-muted)">·</span>
+        <span><span class="mnemonic-letter">D</span>ecímetro</span>
+        <span style="color:var(--text-muted)">·</span>
+        <span><span class="mnemonic-letter">C</span>entímetro</span>
+        <span style="color:var(--text-muted)">·</span>
+        <span><span class="mnemonic-letter">M</span>ilímetro</span>
+      </div>
+      <div class="mnemonic-sub">Lo mismo funciona para gramos (g) y litros (l)</div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon down">⬇️</div>
+      <div>
+        <div class="rule-title">Bajar escalones = multiplicar por 10</div>
+        <div class="rule-desc">Cada vez que bajas un escalón (por ejemplo de <strong>metros a decímetros</strong>), multiplicas el número por <strong>10</strong>. Si bajas 2 escalones, × 100. Si bajas 3, × 1.000.</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon up">⬆️</div>
+      <div>
+        <div class="rule-title">Subir escalones = dividir entre 10</div>
+        <div class="rule-desc">Cada vez que subes un escalón (por ejemplo de <strong>centímetros a decímetros</strong>), divides entre <strong>10</strong>. Si subes 2 escalones, ÷ 100. Si subes 3, ÷ 1.000.</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon tip">💡</div>
+      <div>
+        <div class="rule-title">Truco de la coma</div>
+        <div class="rule-desc">Multiplicar por 10 = mover la coma <strong>un lugar a la derecha</strong>. Dividir entre 10 = mover la coma <strong>un lugar a la izquierda</strong>. Ejemplo: 250 cm → metros: mover la coma 2 lugares a la izquierda = <strong>2,5 m</strong>.</div>
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon tip">🔑</div>
+      <div>
+        <div class="rule-title">Los prefijos siempre significan lo mismo</div>
+        <div class="rule-desc"><strong>kilo-</strong> siempre es × 1.000. <strong>hecto-</strong> × 100. <strong>deca-</strong> × 10. <strong>deci-</strong> ÷ 10. <strong>centi-</strong> ÷ 100. <strong>mili-</strong> ÷ 1.000. ¡En metros, gramos y litros!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="panel-quiz" class="panel">
+    <div class="quiz-header">
+      <div class="score-display">
+        <span class="score-stars" id="q-stars">☆☆☆</span>
+        <div>
+          <div class="score-num" id="q-score">0</div>
+          <div class="score-label">puntos</div>
+        </div>
+      </div>
+      <div class="progress-track" id="q-progress"></div>
+    </div>
+
+    <div id="quiz-content">
+      <div class="question-card">
+        <div class="q-number" id="q-num">Pregunta 1 de 8</div>
+        <div class="q-text" id="q-text">Cargando...</div>
+        <div class="options-grid" id="q-opts"></div>
+        <div class="feedback-box" id="q-feedback"></div>
+        <button class="next-btn" id="q-next" onclick="nextQ()">Siguiente reto →</button>
+      </div>
+    </div>
+
+    <div class="final-screen" id="quiz-final">
+      <div class="final-emoji" id="final-emoji">🏆</div>
+      <div class="final-title" id="final-title">¡Campeón!</div>
+      <div class="final-score">Conseguiste <span id="final-score-num">0</span> de 8 puntos</div>
+      <button class="restart-btn" onclick="startQuiz()">Jugar otra vez 🚀</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Hecho con ❤️ para Tomás y su clase · El Laboratorio de las Medidas</p>
+  </footer>
+</div>
+
+<script>
+// STARS
+(function(){
+  const c = document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const s = document.createElement('div');
+    s.className='star';
+    const size = Math.random()*2.5+0.5;
+    s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--delay:${Math.random()*5}s;--op:${0.4+Math.random()*0.6}`;
+    c.appendChild(s);
+  }
+})();
+
+// NAV
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  if(id==='conversor') initConv();
+  if(id==='quiz') startQuiz();
+}
+
+// CONVERSOR
+const UD = {
+  longitud:{list:['km','hm','dam','m','dm','cm','mm'],names:['kilómetros','hectómetros','decámetros','metros','decímetros','centímetros','milímetros']},
+  masa:    {list:['t','kg','hg','dag','g','dg','mg'],names:['toneladas','kilogramos','hectogramos','decagramos','gramos','decigramos','miligramos']},
+  capacidad:{list:['kl','hl','dal','l','dl','cl','ml'],names:['kilolitros','hectolitros','decalitros','litros','decilitros','centilitros','mililitros']}
+};
+
+// Base de referencias reales. Cada entrada: { ico, name, val, unit, valM (valor en unidad base: m / kg / l) }
+// longitud → base m | masa → base kg | capacidad → base l
+const REFS = {
+  longitud: [
+    {ico:'🦟', name:'Mosquito',         valM:0.003,   label:'3 mm'},
+    {ico:'🖊️', name:'Lápiz',            valM:0.19,    label:'19 cm'},
+    {ico:'📏', name:'Regla',            valM:0.30,    label:'30 cm'},
+    {ico:'🚪', name:'Puerta',           valM:2.0,     label:'2 m'},
+    {ico:'🐘', name:'Elefante (alto)',  valM:3.5,     label:'3,5 m'},
+    {ico:'⚽', name:'Campo de fútbol',  valM:100,     label:'100 m'},
+    {ico:'🏙️', name:'Torre Eiffel',     valM:330,     label:'330 m'},
+    {ico:'🏔️', name:'Everest',          valM:8849,    label:'8.849 m'},
+    {ico:'🚗', name:'Madrid → Vigo',    valM:600000,  label:'600 km'},
+    {ico:'🌍', name:'Vuelta a la Tierra',valM:40075000,label:'40.075 km'},
+  ],
+  masa: [
+    {ico:'🐝', name:'Abeja',            valM:0.0001,  label:'0,1 g'},
+    {ico:'💊', name:'Comprimido',       valM:0.0005,  label:'500 mg'},
+    {ico:'🍇', name:'Uva',              valM:0.005,   label:'5 g'},
+    {ico:'🪙', name:'Moneda de 1€',     valM:0.0075,  label:'7,5 g'},
+    {ico:'🍎', name:'Manzana',          valM:0.18,    label:'180 g'},
+    {ico:'📗', name:'Libro',            valM:0.35,    label:'350 g'},
+    {ico:'🧒', name:'Niño de 9 años',   valM:30,      label:'30 kg'},
+    {ico:'🏋️', name:'Barra de pesas',   valM:100,     label:'100 kg'},
+    {ico:'🐘', name:'Elefante',         valM:5000,    label:'5 t'},
+    {ico:'🚗', name:'Coche',            valM:1200,    label:'1,2 t'},
+  ],
+  capacidad: [
+    {ico:'💧', name:'Gota de agua',     valM:0.00005, label:'0,05 ml'},
+    {ico:'🥄', name:'Cucharita',        valM:0.005,   label:'5 ml'},
+    {ico:'🥄', name:'Cucharada grande', valM:0.015,   label:'15 ml'},
+    {ico:'☕', name:'Taza de café',     valM:0.12,    label:'1,2 dl'},
+    {ico:'🥛', name:'Vaso de agua',     valM:0.20,    label:'2 dl'},
+    {ico:'🧃', name:'Brick de zumo',    valM:0.20,    label:'20 cl'},
+    {ico:'💧', name:'Botella pequeña',  valM:0.50,    label:'50 cl'},
+    {ico:'🍶', name:'Botella de agua',  valM:1.5,     label:'1,5 l'},
+    {ico:'🪣', name:'Cubo',             valM:10,      label:'1 dal'},
+    {ico:'🛁', name:'Bañera',           valM:200,     label:'2 hl'},
+    {ico:'🏊', name:'Piscina olímpica', valM:2500000, label:'2.500 kl'},
+  ]
+};
+
+// Factor de conversión de cada unidad a la unidad base (índice 0..6)
+const BASE_FACTOR = {
+  longitud:   [1000, 100, 10, 1, 0.1, 0.01, 0.001],
+  masa:       [1000, 1, 0.1, 0.01, 0.001, 0.0001, 0.000001],
+  capacidad:  [1000, 100, 10, 1, 0.1, 0.01, 0.001]
+};
+
+let tipo='longitud';
+
+function setTipo(t,btn){
+  tipo=t;
+  document.querySelectorAll('.tipo-btn').forEach(b=>b.classList.remove('sel'));
+  btn.classList.add('sel');
+  initConv();
+}
+
+function initConv(){
+  const d=UD[tipo];
+  const sde=document.getElementById('c-de'), sa=document.getElementById('c-a');
+  sde.innerHTML=d.list.map((u,i)=>`<option value="${i}">${u} — ${d.names[i]}</option>`).join('');
+  sa.innerHTML=d.list.map((u,i)=>`<option value="${i}">${u} — ${d.names[i]}</option>`).join('');
+  sde.value=tipo==='masa'?1:3; sa.value=tipo==='masa'?4:6;
+  doConvert();
+}
+
+function fmtNum(n){
+  if(n===0)return'0';
+  if(Math.abs(n)<0.001||Math.abs(n)>999999999)return n.toExponential(2);
+  return parseFloat(n.toPrecision(8)).toString().replace('.',',');
+}
+
+function doConvert(){
+  const d=UD[tipo];
+  const deIdx=parseInt(document.getElementById('c-de').value);
+  const aIdx=parseInt(document.getElementById('c-a').value);
+  const val=parseFloat(document.getElementById('c-valor').value)||0;
+  const pasos=aIdx-deIdx;
+  const res=val*Math.pow(10,pasos);
+  const txt=fmtNum(res);
+  document.getElementById('c-result').textContent=txt+' '+d.list[aIdx];
+
+  // Truco
+  const abs=Math.abs(pasos);
+  let tip='';
+  if(pasos===0) tip='Misma unidad, el número no cambia.';
+  else {
+    const dir=pasos>0?'Bajas':'Subes';
+    const op=pasos>0?'multiplicas':'divides';
+    const factor=Math.pow(10,abs).toLocaleString('es');
+    tip=`${dir} ${abs} escalón${abs>1?'es':''} en la escala → ${op} por ${factor}.\nAsí que: ${fmtNum(val)} ${d.list[deIdx]} ${pasos>0?'×':'÷'} ${factor} = ${txt} ${d.list[aIdx]}`;
+  }
+  document.getElementById('c-tip').textContent=tip;
+
+  // Ejemplos contextuales
+  // Convertimos el valor introducido a la unidad base para poder comparar
+  const valBase = val * BASE_FACTOR[tipo][deIdx];
+  const refs = REFS[tipo];
+
+  if(val<=0){ document.getElementById('c-examples').classList.remove('show'); return; }
+
+  // Encontrar las referencias más próximas (ordenadas por proximidad relativa)
+  const sorted=[...refs].sort((a,b)=>{
+    const ra=Math.abs(Math.log(valBase/a.valM));
+    const rb=Math.abs(Math.log(valBase/b.valM));
+    return ra-rb;
+  });
+  const closest=sorted.slice(0,5);
+
+  // Umbral para marcar como "muy parecido": dentro de ×3 / ÷3
+  const grid=document.getElementById('c-ex-grid');
+  grid.innerHTML=closest.map(r=>{
+    const ratio=valBase/r.valM;
+    const isMatch=ratio>=0.33&&ratio<=3;
+    let comparison='';
+    if(ratio>3){
+      const times=Math.round(ratio);
+      comparison=`Tu medida es unas <b>${times.toLocaleString('es')}×</b> más grande`;
+    } else if(ratio<0.33){
+      const times=Math.round(1/ratio);
+      comparison=`Tu medida es unas <b>${times.toLocaleString('es')}×</b> más pequeña`;
+    } else {
+      const pct=Math.round(ratio*100);
+      comparison=`¡Parecido! Tu medida es el <b>${pct}%</b> de esto`;
+    }
+    return `<div class="conv-ex-card${isMatch?' match':''}">
+      <span class="ex-ico">${r.ico}</span>
+      <div>
+        <div style="font-weight:700;color:${isMatch?'var(--accent)':'var(--text)'};">${r.name} <span class="ex-val">(${r.label})</span></div>
+        <div class="ex-name">${comparison}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('c-examples').classList.add('show');
+}
+initConv();
+
+// QUIZ
+const QQ=[
+  {q:'¿Cuántos centímetros tiene 1 metro?',opts:['10 cm','100 cm','1.000 cm','50 cm'],ok:1,exp:'¡Correcto! 1 m = 100 cm. Bajamos 2 escalones → × 100.'},
+  {q:'¿Cuántos metros son 3 kilómetros?',opts:['30 m','300 m','3.000 m','3 m'],ok:2,exp:'¡Sí! 1 km = 1.000 m. Bajamos 3 escalones → × 1.000. Por eso 3 km = 3.000 m.'},
+  {q:'Un paquete de arroz pesa 1 kg. ¿Cuántos gramos son?',opts:['100 g','10 g','1.000 g','500 g'],ok:2,exp:'¡Perfecto! 1 kg = 1.000 g. El prefijo "kilo" siempre significa 1.000.'},
+  {q:'Una botella pequeña tiene 50 cl. ¿Cuántos mililitros son?',opts:['5 ml','50 ml','500 ml','5.000 ml'],ok:2,exp:'¡Genial! De centilitros a mililitros bajamos 1 escalón → × 10. 50 × 10 = 500 ml.'},
+  {q:'¿Cuántos decímetros tiene 5 metros?',opts:['5 dm','50 dm','500 dm','0,5 dm'],ok:1,exp:'¡Exacto! De metros a decímetros bajamos 1 escalón → × 10. 5 × 10 = 50 dm.'},
+  {q:'María tiene una cinta de 250 cm. ¿Cuántos metros es eso?',opts:['25 m','2,5 m','0,25 m','250 m'],ok:1,exp:'¡Muy bien! De centímetros a metros subimos 2 escalones → ÷ 100. 250 ÷ 100 = 2,5 m.'},
+  {q:'Un elefante pesa 4.500 kg. ¿Cuántas toneladas son?',opts:['45 t','450 t','4,5 t','0,45 t'],ok:2,exp:'¡Increíble! 1 t = 1.000 kg → ÷ 1.000. 4.500 ÷ 1.000 = 4,5 t.'},
+  {q:'¿Cuántos mililitros caben en 2 litros?',opts:['200 ml','20 ml','2.000 ml','20.000 ml'],ok:2,exp:'¡Campeón! 1 l = 1.000 ml. 2 × 1.000 = 2.000 ml.'},
+  {q:'Un campo de fútbol mide 100 metros. ¿Cuántos decímetros son?',opts:['100 dm','10 dm','1.000 dm','10.000 dm'],ok:2,exp:'¡Bien jugado! De metros a decímetros → × 10. 100 × 10 = 1.000 dm.'},
+  {q:'¿Cuántos centilitros tiene 1 litro?',opts:['10 cl','100 cl','1.000 cl','50 cl'],ok:1,exp:'¡Correcto! De litros a centilitros bajamos 2 escalones → × 100. 1 × 100 = 100 cl.'},
+];
+
+let qi=0,qscore=0,qdone=false,qorder=[];
+function shuffle(a){return [...a].sort(()=>Math.random()-0.5);}
+
+function startQuiz(){
+  qi=0;qscore=0;qdone=false;
+  qorder=shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,8);
+  document.getElementById('q-score').textContent='0';
+  document.getElementById('q-stars').textContent='☆☆☆';
+  document.getElementById('quiz-final').classList.remove('show');
+  document.getElementById('quiz-content').style.display='block';
+  showQ();
+}
+
+function showQ(){
+  const q=QQ[qorder[qi]];
+  document.getElementById('q-num').textContent=`Pregunta ${qi+1} de 8`;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('q-feedback').className='feedback-box';
+  document.getElementById('q-feedback').textContent='';
+  document.getElementById('q-next').className='next-btn';
+  qdone=false;
+
+  // progress
+  const pr=document.getElementById('q-progress');
+  pr.innerHTML=qorder.map((_,i)=>{
+    let cls='prog-dot';
+    if(i<qi)cls+=' done'; else if(i===qi)cls+=' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  // options (shuffled order but keep index)
+  const shuffled=shuffle(q.opts.map((o,i)=>[o,i]));
+  document.getElementById('q-opts').innerHTML=shuffled.map(([o,i])=>
+    `<button class="opt-btn" onclick="answer(${i})">${o}</button>`
+  ).join('');
+}
+
+function answer(idx){
+  if(qdone)return;
+  qdone=true;
+  const q=QQ[qorder[qi]];
+  const ok=idx===q.ok;
+  document.querySelectorAll('.opt-btn').forEach(b=>{
+    const label=b.textContent.trim();
+    if(label===q.opts[q.ok])b.classList.add('correct');
+    else if(label===q.opts[idx])b.classList.add('wrong');
+    b.disabled=true;
+  });
+  const fb=document.getElementById('q-feedback');
+  fb.className='feedback-box show '+(ok?'ok':'no');
+  fb.textContent=(ok?'✅ ':'')+q.exp;
+  if(ok){
+    qscore++;
+    document.getElementById('q-score').textContent=qscore;
+    const stars=qscore<=2?'★☆☆':qscore<=5?'★★☆':'★★★';
+    document.getElementById('q-stars').textContent=stars;
+  }
+  document.getElementById('q-next').className='next-btn show';
+}
+
+function nextQ(){
+  qi++;
+  if(qi>=8){
+    document.getElementById('quiz-content').style.display='none';
+    const final=document.getElementById('quiz-final');
+    final.classList.add('show');
+    const pct=Math.round(qscore/8*100);
+    let emoji='🌱',title='¡Buen intento!';
+    if(pct>=87){emoji='🏆';title='¡Eres un campeón!';}
+    else if(pct>=62){emoji='🚀';title='¡Muy bien hecho!';}
+    else if(pct>=37){emoji='⭐';title='¡Vas por buen camino!';}
+    document.getElementById('final-emoji').textContent=emoji;
+    document.getElementById('final-title').textContent=title;
+    document.getElementById('final-score-num').textContent=qscore;
+  } else {
+    showQ();
+  }
+}
+startQuiz();
+</script>
+</body>
+</html>
